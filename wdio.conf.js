@@ -33,11 +33,17 @@ const allCapabilities = [
 
 const SCREENSHOT_DIR = './screenshots';
 
+// Switch between Cucumber (default for Task 4) and Mocha (Task 3)
+const framework = process.env.FRAMEWORK || 'cucumber';
+const isCucumber = framework === 'cucumber';
+
 export const config = {
     runner: 'local',
 
     // Where the test files are
-    specs: ['./test/specs/**/*.e2e.js'],
+    specs: isCucumber
+        ? ['./features/**/*.feature']
+        : ['./test/specs/**/*.e2e.js'],
 
     // How many browsers can run at the same time
     maxInstances: 2,
@@ -57,10 +63,25 @@ export const config = {
     connectionRetryTimeout: 120000,
     connectionRetryCount: 3,
 
-    framework: 'mocha',
+    framework,
+
     mochaOpts: {
         ui: 'bdd',
         timeout: 60000,
+    },
+
+    cucumberOpts: {
+        require: ['./features/step-definitions/**/*.js'],
+        backtrace: false,
+        requireModule: [],
+        dryRun: false,
+        failFast: false,
+        snippets: true,
+        source: true,
+        strict: false,
+        tagExpression: '',
+        timeout: 60000,
+        ignoreUndefinedDefinitions: false,
     },
 
     // Reporting: spec (console) + Allure (HTML report)
@@ -72,6 +93,7 @@ export const config = {
                 outputDir: 'allure-results',
                 disableWebdriverStepsReporting: true,
                 disableWebdriverScreenshotsReporting: false,
+                useCucumberStepReporter: isCucumber,
             },
         ],
     ],
@@ -101,7 +123,7 @@ export const config = {
         await browser.setWindowSize(1920, 1080);
     },
 
-    // Error handling: save a screenshot for every failed test
+    // Error handling for Mocha: save a screenshot for every failed test
     async afterTest(test, context, { passed }) {
         if (passed) return;
 
@@ -111,7 +133,19 @@ export const config = {
         const safeTitle = test.title.replace(/[^a-z0-9]+/gi, '_');
         const fileName = `${browserName}_${safeTitle}_${Date.now()}.png`;
 
-        // saveScreenshot saves to disk and attaches image to Allure report
+        await browser.saveScreenshot(path.join(SCREENSHOT_DIR, fileName));
+    },
+
+    // Error handling for Cucumber: save a screenshot for failed scenario
+    async afterScenario(world, result) {
+        if (result?.passed) return;
+
+        fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
+
+        const browserName = browser.capabilities.browserName;
+        const safeTitle = (world?.pickle?.name || 'scenario').replace(/[^a-z0-9]+/gi, '_');
+        const fileName = `${browserName}_${safeTitle}_${Date.now()}.png`;
+
         await browser.saveScreenshot(path.join(SCREENSHOT_DIR, fileName));
     },
 };
