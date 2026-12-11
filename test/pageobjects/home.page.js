@@ -12,24 +12,48 @@ class HomePage extends Page {
     }
 
     /**
+     * CSS attribute selector: footer social link matching domain
+     * @param {string} domain Domain substring to match in href
+     */
+    footerSocialLink(domain) {
+        return $(`footer a[href*="${domain}"]`);
+    }
+
+    /**
      * CSS attribute selector: footer LinkedIn link
      */
     get linkedInFooterLink() {
-        return $('footer a[href*="linkedin.com"]');
+        return this.footerSocialLink('linkedin.com');
+    }
+
+    /**
+     * WebdriverIO partial link text selector: header navigation link by text
+     * @param {string} linkText Visible text of the link in the header menu
+     */
+    headerNavLink(linkText) {
+        return $('header').$(`a*=${linkText}`);
     }
 
     /**
      * WebdriverIO partial link text selector: About link in header menu
      */
     get headerAboutLink() {
-        return $('header').$('a*=About');
+        return this.headerNavLink('About');
+    }
+
+    /**
+     * Clicks a link in the header navigation by visible text
+     * @param {string} linkText Visible text of the link in the header menu
+     */
+    async navigateToHeaderLink(linkText) {
+        await this.headerNavLink(linkText).click();
     }
 
     /**
      * Clicks the About link in the header navigation
      */
     async navigateToAbout() {
-        await this.headerAboutLink.click();
+        await this.navigateToHeaderLink('About');
     }
 }
 

@@ -17,6 +17,14 @@ class ServicesPage extends Page {
     get heading() {
         return $('//h1[normalize-space()]');
     }
+
+    /**
+     * XPath locator: Service card heading matching title
+     * @param {string} title Exact heading text of the service section
+     */
+    serviceHeading(title) {
+        return $(`//section[contains(@class,"services-list")]//h2[normalize-space()="${title}"]`);
+    }
 }
 
 export default new ServicesPage();

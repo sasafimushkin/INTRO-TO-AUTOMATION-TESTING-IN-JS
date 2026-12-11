@@ -36,6 +36,10 @@ When('I click on the About link in the header navigation', async () => {
     await HomePage.navigateToAbout();
 });
 
+When('I click on the {string} link in the header navigation', async (linkText) => {
+    await HomePage.navigateToHeaderLink(linkText);
+});
+
 When('I enter {string} into the search input and submit', async (keyword) => {
     await SearchPage.searchFor(keyword);
 });
@@ -54,6 +58,10 @@ Then('the LinkedIn link should exist in the footer', async () => {
     await expect(HomePage.linkedInFooterLink).toExist();
 });
 
+Then('the {string} link with href containing {string} should exist in the footer', async (_social, domain) => {
+    await expect(HomePage.footerSocialLink(domain)).toExist();
+});
+
 Then('I should be navigated to the {string} page', async (expectedPath) => {
     await expect(browser).toHaveUrl(expect.stringContaining(expectedPath));
 });
@@ -64,6 +72,10 @@ Then('the Services page URL should contain {string}', async (expectedPath) => {
 
 Then('the main services heading should be displayed', async () => {
     await expect(ServicesPage.heading).toBeDisplayed();
+});
+
+Then('the service section {string} should be displayed', async (serviceTitle) => {
+    await expect(ServicesPage.serviceHeading(serviceTitle)).toBeDisplayed();
 });
 
 Then('the search results page URL should contain {string}', async (expectedParam) => {

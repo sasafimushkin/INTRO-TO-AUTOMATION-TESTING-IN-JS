@@ -14,3 +14,11 @@ Feature: Home Page Functionality
 
   Scenario: Verify the LinkedIn link in the footer
     Then the LinkedIn link should exist in the footer
+
+  Scenario Outline: Verify social links exist in the footer
+    Then the "<social>" link with href containing "<domain>" should exist in the footer
+
+    Examples:
+      | social   | domain       |
+      | LinkedIn | linkedin.com |
+      | Twitter  | twitter.com  |
